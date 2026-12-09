@@ -7,15 +7,19 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { BindersModule } from './binders/binders.module';
 import { HoldingsModule } from './holdings/holdings.module';
+import { SnapshotsModule } from './snapshots/snapshots.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    ScheduleModule.forRoot(),
     CardsModule,
     PrismaModule,
     UsersModule,
     BindersModule,
     HoldingsModule,
+    SnapshotsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

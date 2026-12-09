@@ -27,6 +27,14 @@ export interface CardSearchResult {
   hasMore: boolean;
 }
 
+export interface VariantPrice {
+  variantId: string;
+  price: number | null;
+  lastUpdated: number | null;
+}
+
+const MAX_BATCH_SIZE = 20;
+
 type SdkResponse = Awaited<ReturnType<JustTCG['v1']['cards']['get']>>;
 type SdkCard = SdkResponse['data'][number];
 
@@ -107,6 +115,31 @@ export class CardsService implements OnModuleDestroy {
     const summary = this.toSummary(found);
     await this.writeCache(cacheKey, summary);
     return summary;
+  }
+
+  async getPricesForVariants(variantIds: string[]): Promise<VariantPrice[]> {
+    if (variantIds.length === 0) {
+      return [];
+    }
+    if (variantIds.length > MAX_BATCH_SIZE) {
+      throw new Error(
+        `Batch too large: ${variantIds.length} variants (max ${MAX_BATCH_SIZE})`,
+      );
+    }
+
+    const res = await this.client.v1.cards.getByBatch(
+      variantIds.map((variantId) => ({ variantId })),
+    );
+
+    const wanted = new Set(variantIds);
+    return res.data
+      .flatMap((card) => card.variants)
+      .filter((v) => wanted.has(v.id))
+      .map((v) => ({
+        variantId: v.id,
+        price: v.price ?? null,
+        lastUpdated: v.lastUpdated ?? null,
+      }));
   }
 
   private toSummary(card: SdkCard): CardSummary {

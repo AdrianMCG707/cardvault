@@ -64,20 +64,23 @@ model Holding {
   condition     String
   printing      String
   quantity      Int
-  acquiredPrice Decimal
+  acquiredPrice Decimal  @db.Decimal(10, 2)
   addedAt       DateTime @default(now())
 
   @@index([binderId])
 }
 
 model PriceSnapshot {
-  id         String   @id @default(uuid())
-  card       Card     @relation(fields: [cardId], references: [id])
-  cardId     String
-  variantId  String
-  price      Decimal
-  capturedAt DateTime @default(now())
-  source     String
+  id              String    @id @default(uuid())
+  card            Card      @relation(fields: [cardId], references: [id])
+  cardId          String
+  variantId       String
+  price           Decimal   @db.Decimal(10, 2)
+  capturedAt      DateTime  @default(now())
+  sourceUpdatedAt DateTime?
+  snapshotDate    DateTime  @db.Date
+  source          String
 
+  @@unique([variantId, snapshotDate])
   @@index([variantId, capturedAt])
 }
