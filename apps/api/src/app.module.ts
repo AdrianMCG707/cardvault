@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { BindersModule } from './binders/binders.module';
 import { HoldingsModule } from './holdings/holdings.module';
 import { SnapshotsModule } from './snapshots/snapshots.module';
+import { PortfolioModule } from './portfolio/portfolio.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -20,6 +21,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     BindersModule,
     HoldingsModule,
     SnapshotsModule,
+    PortfolioModule,
   ],
   controllers: [AppController],
   providers: [AppService],
